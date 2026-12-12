@@ -32,14 +32,13 @@
     <div class="header">
         <div>
             <h1>Banka Müşteri Kaybı (Churn) Tahmin Platformu</h1>
-            <small>PostgreSQL + Scikit-Learn + Flask REST API + Docker</small>
         </div>
         <a href="/apidocs" target="_blank" class="swagger-btn">Swagger UI Dokümantasyonu</a>
     </div>
 
     <div class="grid">
         <div class="card">
-            <h2>Canlı Müşteri Churn Tahmini (POST /api/predict)</h2>
+            <h2>Canlı Müşteri Kayıp (Churn) Tahmini</h2>
             <form id="predictForm">
                 <div class="form-grid">
                     <div style="grid-column: span 2;"><label>Müşteri Soyadı</label><input type="text" id="surname" value="Yilmaz" required></div>
@@ -75,7 +74,7 @@
         </div>
 
         <div class="card">
-            <h2>Model Performans Karşılaştırması (GET /api/metrics)</h2>
+            <h2>Model Performans Karşılaştırması</h2>
             <table>
                 <thead>
                     <tr>
@@ -92,7 +91,7 @@
     </div>
 
     <div class="card">
-        <h2>PostgreSQL Son Müşteri Kayıtları ve Tahminler (GET /api/customers)</h2>
+        <h2>Veritabanı Son Müşteri Kayıtları ve Tahminler</h2>
         <table>
             <thead>
                 <tr>
