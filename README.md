@@ -1,5 +1,6 @@
 # db-ml-integration
 Bidirectional data pipeline integrating a database system with a Machine Learning classification model.
+
 flowchart TB
     subgraph ClientLayer["1. İstemci ve Dokümantasyon Katmanı"]
         UI["Web Arayüzü\n(templates/index.html - Fetch API)"]
