@@ -1,9 +1,9 @@
 import time
+import os
 import pandas as pd
 from sqlalchemy import create_engine, text
 
-# PostgreSQL bağlantı adresi (TCP/IP üzerinden Docker konteynerine bağlanır)
-DB_URL = "postgresql+psycopg2://ml_user:ml_password123@localhost:5432/bank_churn_db"
+DB_URL = os.getenv("DB_URL", "postgresql+psycopg2://ml_user:ml_password123@localhost:5432/bank_churn_db")
 CSV_PATH = "data/Churn_Modelling.csv"
 
 def ingest_data():

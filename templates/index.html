@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banka Müşteri Kaybı (Churn) Tahmin Sistemi</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f4f6f9; color: #1f2937; margin: 0; padding: 24px; }
+        .container { max-width: 1100px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; background: #1e293b; color: #fff; padding: 20px 28px; border-radius: 10px; margin-bottom: 24px; }
+        .header h1 { margin: 0; font-size: 22px; }
+        .swagger-btn { background: #10b981; color: #fff; text-decoration: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; font-size: 14px; }
+        .swagger-btn:hover { background: #059669; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+        .card { background: #fff; padding: 22px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .card h2 { margin-top: 0; font-size: 18px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+        input, select { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+        button { margin-top: 16px; width: 100%; padding: 12px; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-size: 15px; font-weight: 600; cursor: pointer; }
+        button:hover { background: #1d4ed8; }
+        .result-box { margin-top: 16px; padding: 14px; border-radius: 8px; display: none; font-weight: 600; }
+        .risk-high { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        .risk-low { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+        th { background: #f8fafc; font-weight: 600; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>Banka Müşteri Kaybı (Churn) Tahmin Platformu</h1>
+            <small>PostgreSQL + Scikit-Learn + Flask REST API + Docker</small>
+        </div>
+        <a href="/apidocs" target="_blank" class="swagger-btn">Swagger UI Dokümantasyonu</a>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h2>Canlı Müşteri Churn Tahmini (POST /api/predict)</h2>
+            <form id="predictForm">
+                <div class="form-grid">
+                    <div style="grid-column: span 2;"><label>Müşteri Soyadı</label><input type="text" id="surname" value="Yilmaz" required></div>
+                    <div><label>Kredi Skoru</label><input type="number" id="credit_score" value="650" required></div>
+                    <div><label>Ülke</label>
+                        <select id="geography">
+                            <option value="France">France</option>
+                            <option value="Germany">Germany</option>
+                            <option value="Spain">Spain</option>
+                        </select>
+                    </div>
+                    <div><label>Cinsiyet</label>
+                        <select id="gender">
+                            <option value="Female">Female</option>
+                            <option value="Male">Male</option>
+                        </select>
+                    </div>
+                    <div><label>Yaş</label><input type="number" id="age" value="52" required></div>
+                    <div><label>Müşteri Süresi (Yıl)</label><input type="number" id="tenure" value="3" required></div>
+                    <div><label>Hesap Bakiyesi ($)</label><input type="number" step="0.01" id="balance" value="125000" required></div>
+                    <div><label>Ürün Sayısı</label><input type="number" id="num_of_products" value="1" min="1" max="4" required></div>
+                    <div><label>Kredi Kartı Var mı?</label>
+                        <select id="has_cr_card"><option value="1">Evet (1)</option><option value="0">Hayır (0)</option></select>
+                    </div>
+                    <div><label>Aktif Üye mi?</label>
+                        <select id="is_active_member"><option value="0">Hayır (0)</option><option value="1">Evet (1)</option></select>
+                    </div>
+                    <div><label>Tahmini Maaş ($)</label><input type="number" step="0.01" id="estimated_salary" value="85000" required></div>
+                </div>
+                <button type="submit">Tahmin Et ve Veritabanına Kaydet</button>
+            </form>
+            <div id="resultBox" class="result-box"></div>
+        </div>
+
+        <div class="card">
+            <h2>Model Performans Karşılaştırması (GET /api/metrics)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>Accuracy</th>
+                        <th>Precision</th>
+                        <th>Recall</th>
+                        <th>F1-Score</th>
+                    </tr>
+                </thead>
+                <tbody id="metricsBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>PostgreSQL Son Müşteri Kayıtları ve Tahminler (GET /api/customers)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Soyadı</th>
+                    <th>Ülke</th>
+                    <th>Cinsiyet</th>
+                    <th>Yaş</th>
+                    <th>Bakiye ($)</th>
+                    <th>Aktiflik</th>
+                    <th>Tahmin</th>
+                    <th>Kayıp Olasılığı</th>
+                </tr>
+            </thead>
+            <tbody id="customersBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    async function loadMetrics() {
+        const res = await fetch('/api/metrics');
+        const data = await res.json();
+        document.getElementById('metricsBody').innerHTML = data.map(m => `
+            <tr>
+                <td><strong>${m.model_name}</strong></td>
+                <td>${(m.accuracy * 100).toFixed(2)}%</td>
+                <td>${(m.precision_score * 100).toFixed(2)}%</td>
+                <td>${(m.recall_score * 100).toFixed(2)}%</td>
+                <td><strong>${(m.f1_score * 100).toFixed(2)}%</strong></td>
+            </tr>
+        `).join('');
+    }
+
+    async function loadCustomers() {
+        const res = await fetch('/api/customers?limit=10');
+        const data = await res.json();
+        document.getElementById('customersBody').innerHTML = data.map(c => `
+            <tr>
+                <td>${c.customer_id}</td>
+                <td>${c.surname || '-'}</td>
+                <td>${c.geography}</td>
+                <td>${c.gender}</td>
+                <td>${c.age}</td>
+                <td>${Number(c.balance).toLocaleString('tr-TR')}</td>
+                <td>${c.is_active_member ? 'Aktif' : 'Pasif'}</td>
+                <td>${c.predicted_churn === null ? '-' : (c.predicted_churn ? 'Terk Edebilir' : 'Kalıcı')}</td>
+                <td>${c.churn_probability === null ? '-' : '%' + (c.churn_probability * 100).toFixed(1)}</td>
+            </tr>
+        `).join('');
+    }
+
+    document.getElementById('predictForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+            surname: document.getElementById('surname').value,
+            credit_score: Number(document.getElementById('credit_score').value),
+            geography: document.getElementById('geography').value,
+            gender: document.getElementById('gender').value,
+            age: Number(document.getElementById('age').value),
+            tenure: Number(document.getElementById('tenure').value),
+            balance: Number(document.getElementById('balance').value),
+            num_of_products: Number(document.getElementById('num_of_products').value),
+            has_cr_card: Number(document.getElementById('has_cr_card').value),
+            is_active_member: Number(document.getElementById('is_active_member').value),
+            estimated_salary: Number(document.getElementById('estimated_salary').value)
+        };
+
+        const res = await fetch('/api/predict', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        const box = document.getElementById('resultBox');
+        box.style.display = 'block';
+
+        if (!res.ok) {
+            box.className = 'result-box risk-high';
+            box.innerText = `Hata: ${result.error}`;
+            return;
+        }
+
+        box.className = 'result-box ' + (result.predicted_churn ? 'risk-high' : 'risk-low');
+        box.innerText = `Müşteri ID: ${result.customer_id} (${result.surname}) | Sonuç: ${result.risk_label} | Kayıp Olasılığı: %${(result.churn_probability * 100).toFixed(2)} (${result.model_used})`;
+        loadCustomers();
+    });
+
+    loadMetrics();
+    loadCustomers();
+</script>
+</body>
+</html>

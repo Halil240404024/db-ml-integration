@@ -1,4 +1,5 @@
 import time
+import os
 import joblib
 import pandas as pd
 from sqlalchemy import create_engine, text
@@ -10,8 +11,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, classification_report
 
-# PostgreSQL bağlantı adresi
-DB_URL = "postgresql+psycopg2://ml_user:ml_password123@localhost:5432/bank_churn_db"
+DB_URL = os.getenv("DB_URL", "postgresql+psycopg2://ml_user:ml_password123@localhost:5432/bank_churn_db")
 MODEL_PATH = "src/best_churn_model.joblib"
 
 def run_ml_pipeline():

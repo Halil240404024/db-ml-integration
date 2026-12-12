@@ -11,7 +11,25 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./sql/sqlinit.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ml_user -d bank_churn_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  flask_app:
+    build: .
+    container_name: churn_flask_app
+    restart: always
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+    environment:
+      DB_URL: postgresql+psycopg2://ml_user:ml_password123@postgres_db:5432/bank_churn_db
+      MODEL_PATH: src/best_churn_model.joblib
+    ports:
+      - "5000:5000"
 
 volumes:
   postgres_data:
