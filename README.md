@@ -53,4 +53,6 @@ docker compose up --build -d
 
 * **Web Arayüzü:** `http://localhost:5000`
 * **Swagger UI API Dokümantasyonu:** `http://localhost:5000/apidocs`
-* **Sistem Sağlık Kontrolü:** `http://localhost:5000/api/health`
+* **Youtube Linki:Sistem Sağlık Kontrolü:** `http://localhost:5000/api/health`
+* **Youtube Linki:** `https://youtu.be/OworKBNiSeo?si=D5EepGYvmeIlOWHN`
+* **Medium Linki:** `https://medium.com/@halilcansakalli2/postgresql-ve-scikit-learn-ile-u%C3%A7tan-uca-m%C3%BC%C5%9Fteri-kayb%C4%B1-churn-tahmin-sistemi-012f95021490?sharedUserId=halilcansakalli2`
