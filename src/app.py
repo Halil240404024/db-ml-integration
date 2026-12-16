@@ -263,7 +263,21 @@ def predict_churn():
             "is_active_member": int(data["is_active_member"]),
             "estimated_salary": float(data["estimated_salary"])
         }])
-
+        # Alan Bütünlüğü (Domain Integrity) Kontrolü
+        row = input_df.iloc[0]
+        if not (300 <= row["credit_score"] <= 850):
+            return jsonify({"error": "Kredi skoru 300 ile 850 arasında olmalıdır."}), 400
+        if not (18 <= row["age"] <= 120):
+            return jsonify({"error": "Yaş 18 ile 120 arasında olmalıdır."}), 400
+        if row["tenure"] < 0:
+            return jsonify({"error": "Müşteri süresi negatif olamaz."}), 400
+        if row["balance"] < 0:
+            return jsonify({"error": "Hesap bakiyesi negatif olamaz."}), 400
+        if row["num_of_products"] < 1:
+            return jsonify({"error": "Ürün sayısı en az 1 olmalıdır."}), 400
+        if row["estimated_salary"] < 0:
+            return jsonify({"error": "Tahmini maaş negatif olamaz."}), 400
+        
         pred = int(pipeline.predict(input_df)[0])
         prob = round(float(pipeline.predict_proba(input_df)[0][1]), 4)
 
